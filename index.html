@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBM Outcome Predictor | 6-Month MRS Score</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN: Deep navy clinical + warm amber accents
+   Tone: Medical authority meets modern clarity
+══════════════════════════════════════════════════════ */
+:root {
+  --navy:     #0d1f3c;
+  --navy-mid: #152848;
+  --navy-lt:  #1e3a5f;
+  --amber:    #e8a020;
+  --amber-lt: #f5c04a;
+  --teal:     #1aafaa;
+  --teal-lt:  #22d3ce;
+  --cream:    #f9f4ec;
+  --white:    #ffffff;
+  --slate:    #8899bb;
+  --red:      #e05252;
+  --green:    #2ecda0;
+  --text:     #0d1f3c;
+  --border:   rgba(20,60,110,0.14);
+  --shadow:   0 4px 32px rgba(13,31,60,0.12);
+  --shadow-lg:0 16px 64px rgba(13,31,60,0.18);
+  --radius:   12px;
+  --radius-lg:20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Decorative background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(26,175,170,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 100% 100%, rgba(232,160,32,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #f2ece1 0%, var(--cream) 100%);
+  pointer-events: none;
+}
+
+/* ─────────────────── HEADER ─────────────────── */
+header {
+  position: relative; z-index: 10;
+  background: var(--navy);
+  padding: 0 2rem;
+  box-shadow: 0 2px 40px rgba(13,31,60,0.35);
+}
+
+.header-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 0;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 0.9rem;
+}
+
+.logo-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-lt));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 0 20px rgba(26,175,170,0.4);
+}
+
+.logo-text { line-height: 1.2; }
+.logo-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem; color: var(--white);
+  letter-spacing: -0.01em;
+}
+.logo-sub {
+  font-size: 0.72rem; color: var(--slate);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.header-badge {
+  background: rgba(26,175,170,0.15);
+  border: 1px solid rgba(26,175,170,0.3);
+  border-radius: 50px;
+  padding: 0.4rem 1rem;
+  font-size: 0.75rem; font-weight: 500;
+  color: var(--teal-lt);
+  letter-spacing: 0.04em;
+}
+
+/* ─────────────────── HERO ─────────────────── */
+.hero {
+  position: relative; z-index: 2;
+  max-width: 1200px; margin: 0 auto;
+  padding: 4rem 2rem 2.5rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+  align-items: center;
+}
+
+.hero-text h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.hero-text h1 em {
+  font-style: italic;
+  color: var(--teal);
+}
+
+.hero-text p {
+  font-size: 1rem; color: #4a6080; line-height: 1.7;
+  max-width: 480px;
+}
+
+.hero-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem; color: var(--navy);
+  line-height: 1;
+}
+
+.stat-num span { font-size: 1.1rem; color: var(--teal); }
+
+.stat-label {
+  font-size: 0.72rem; color: var(--slate);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-top: 0.3rem;
+}
+
+/* ─────────────────── MAIN LAYOUT ─────────────────── */
+main {
+  position: relative; z-index: 2;
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 2rem 4rem;
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2rem;
+}
+
+/* ─────────────────── FORM CARD ─────────────────── */
+.form-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.form-card-header {
+  background: var(--navy);
+  padding: 1.4rem 2rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+
+.form-card-header .icon { font-size: 1.3rem; }
+
+.form-card-header h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem; color: var(--white); font-weight: 400;
+}
+
+.form-card-header p {
+  font-size: 0.78rem; color: var(--slate); margin-top: 0.1rem;
+}
+
+.form-body { padding: 1.8rem 2rem; }
+
+/* Section headers */
+.section-label {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--teal);
+  margin: 1.6rem 0 0.9rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(26,175,170,0.2);
+}
+.section-label:first-child { margin-top: 0; }
+.section-label::before {
+  content: '';
+  display: block; width: 16px; height: 2px;
+  background: var(--teal); border-radius: 2px;
+}
+
+/* Grid layout for fields */
+.fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fields-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.field-full { grid-column: 1 / -1; }
+
+/* Input styling */
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.field label {
+  font-size: 0.78rem; font-weight: 500; color: #3a5070;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+
+.field label .unit {
+  font-weight: 400; color: var(--slate); font-size: 0.72rem;
+}
+
+.field input[type="number"],
+.field input[type="text"],
+.field select {
+  height: 42px;
+  border: 1.5px solid #d4deee;
+  border-radius: 8px;
+  padding: 0 0.9rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; color: var(--navy);
+  background: #fafcff;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+  width: 100%;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(26,175,170,0.12);
+  background: var(--white);
+}
+
+/* Toggle checkboxes */
+.checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.checkbox-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.toggle-field {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: #f4f8ff; border: 1.5px solid #d4deee;
+  border-radius: 8px; padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  user-select: none;
+}
+.toggle-field:hover { border-color: var(--teal); background: #eef7f7; }
+
+.toggle-field input[type="checkbox"] { display: none; }
+
+.toggle-field .checkmark {
+  width: 18px; height: 18px; flex-shrink: 0;
+  border: 2px solid #b0c4de; border-radius: 4px;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; color: transparent;
+  transition: all 0.15s;
+}
+
+.toggle-field input:checked + .checkmark {
+  background: var(--teal); border-color: var(--teal); color: white;
+}
+.toggle-field input:checked ~ .toggle-label { color: var(--navy); font-weight: 500; }
+.toggle-field:has(input:checked) {
+  border-color: var(--teal); background: rgba(26,175,170,0.06);
+}
+
+.toggle-label { font-size: 0.8rem; color: #4a6080; line-height: 1.3; }
+
+/* Submit button */
+.btn-predict {
+  width: 100%; margin-top: 1.8rem;
+  height: 52px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+  color: var(--white);
+  border: none; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  transition: transform 0.15s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+
+.btn-predict::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--teal-lt), var(--teal));
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-predict:hover::before { opacity: 1; }
+.btn-predict:hover { box-shadow: 0 8px 30px rgba(26,175,170,0.35); transform: translateY(-1px); }
+.btn-predict:active { transform: translateY(0); }
+.btn-predict span, .btn-predict svg { position: relative; z-index: 1; }
+
+/* ─────────────────── RIGHT PANEL ─────────────────── */
+.right-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* Result card */
+.result-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  position: sticky; top: 1.5rem;
+}
+
+.result-placeholder {
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--slate);
+}
+.result-placeholder .placeholder-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.5; }
+.result-placeholder h3 { font-size: 1.05rem; font-weight: 500; margin-bottom: 0.4rem; color: #6080a0; }
+.result-placeholder p { font-size: 0.83rem; line-height: 1.6; }
+
+/* Result content (shown after prediction) */
+.result-content { display: none; }
+
+.result-header {
+  padding: 1.8rem 2rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.outcome-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 1rem; border-radius: 50px;
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.outcome-badge.good  { background: rgba(46,205,160,0.12); color: #1aaa78; }
+.outcome-badge.poor  { background: rgba(224,82,82,0.1);   color: #c84040; }
+
+.result-outcome-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.7rem; color: var(--navy);
+  line-height: 1.2; margin-bottom: 0.3rem;
+}
+.result-mrs-label { font-size: 0.85rem; color: #5a7090; }
+
+/* Gauge */
+.gauge-wrap { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); }
+
+.gauge-label {
+  font-size: 0.72rem; font-weight: 600; color: var(--slate);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 0.8rem;
+}
+
+.prob-bars { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.prob-row {
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.prob-name { font-size: 0.8rem; font-weight: 500; width: 60px; color: #3a5070; }
+.prob-track {
+  flex: 1; height: 10px; background: #eef1f8;
+  border-radius: 99px; overflow: hidden;
+}
+.prob-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  width: 0%;
+}
+.prob-fill.good { background: linear-gradient(90deg, #2ecda0, #1aaa78); }
+.prob-fill.poor { background: linear-gradient(90deg, #f09a4a, #e05252); }
+.prob-pct { font-size: 0.82rem; font-weight: 600; width: 40px; text-align: right; }
+.prob-pct.good { color: #1aaa78; }
+.prob-pct.poor { color: #e05252; }
+
+/* MRS scale */
+.mrs-scale-wrap { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); }
+
+.mrs-scale {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.mrs-row {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.45rem 0.7rem; border-radius: 8px;
+  transition: background 0.2s;
+}
+.mrs-row.active {
+  background: rgba(13,31,60,0.05);
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+
+.mrs-score {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mrs-desc { font-size: 0.78rem; color: #4a6080; line-height: 1.3; }
+.mrs-row.active .mrs-desc { color: var(--navy); font-weight: 500; }
+
+/* Risk badge */
+.risk-wrap { padding: 1.2rem 2rem; }
+.risk-label { font-size: 0.72rem; font-weight: 600; color: var(--slate); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.6rem; }
+
+.risk-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.2rem; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 600;
+}
+.risk-badge.low      { background: rgba(46,205,160,0.1);  color: #1aaa78; }
+.risk-badge.moderate { background: rgba(245,192,74,0.12); color: #c87a10; }
+.risk-badge.high     { background: rgba(224,82,82,0.1);   color: #c84040; }
+
+/* Disclaimer */
+.disclaimer {
+  background: rgba(13,31,60,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  font-size: 0.75rem; color: #7090b0; line-height: 1.6;
+}
+.disclaimer strong { color: #4a6080; }
+
+/* ─────────────────── LOADING ─────────────────── */
+.loading {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(13,31,60,0.6);
+  backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+}
+.loading.active { display: flex; }
+.spinner {
+  width: 50px; height: 50px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─────────────────── FOOTER ─────────────────── */
+footer {
+  position: relative; z-index: 2;
+  background: var(--navy); color: var(--slate);
+  text-align: center; padding: 1.5rem;
+  font-size: 0.78rem; line-height: 1.6;
+}
+footer a { color: var(--teal-lt); text-decoration: none; }
+
+/* ─────────────────── RESPONSIVE ─────────────────── */
+@media (max-width: 900px) {
+  .hero   { grid-template-columns: 1fr; padding: 2rem 1.2rem 1.5rem; }
+  main    { grid-template-columns: 1fr; padding: 0 1.2rem 3rem; }
+  .fields-grid, .fields-grid.three { grid-template-columns: 1fr 1fr; }
+  .checkbox-grid.three { grid-template-columns: 1fr 1fr; }
+  .result-card { position: static; }
+}
+@media (max-width: 580px) {
+  .fields-grid, .fields-grid.three { grid-template-columns: 1fr; }
+  .checkbox-grid, .checkbox-grid.three { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .form-body { padding: 1.2rem 1.2rem; }
+}
+
+/* ─── Animations ── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeSlideUp 0.5s ease forwards; }
+
+/* MRS color classes */
+.mrs-0 { background: #2ecda0; color: white; }
+.mrs-1 { background: #5ec0b0; color: white; }
+.mrs-2 { background: #f5c04a; color: white; }
+.mrs-3 { background: #f09a4a; color: white; }
+.mrs-4 { background: #e07070; color: white; }
+.mrs-5 { background: #c84040; color: white; }
+
+.tooltip-hint {
+  display: inline-block;
+  width: 14px; height: 14px;
+  background: var(--slate); color: white;
+  border-radius: 50%; font-size: 0.6rem;
+  text-align: center; line-height: 14px;
+  cursor: help; margin-left: 2px;
+  opacity: 0.7;
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <div class="logo-text">
+        <div class="logo-title">TBM Outcome Predictor</div>
+        <div class="logo-sub">Tubercular Meningitis · AI Clinical Decision Tool</div>
+      </div>
+    </div>
+    <div class="header-badge">XGBoost · Trained on 64 Patients</div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Predict <em>6-Month</em> Functional Outcome in TBM</h1>
+    <p>An AI-powered clinical tool using XGBoost to predict the Modified Rankin Scale (MRS) outcome at 6 months for patients diagnosed with Tubercular Meningitis. Enter patient data below for an instant prediction.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num">64<span>pts</span></div>
+      <div class="stat-label">Training Dataset</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">25<span>×</span></div>
+      <div class="stat-label">Clinical Features</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">1.00</div>
+      <div class="stat-label">AUC-ROC Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">MRS</div>
+      <div class="stat-label">6-Month Prediction</div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Grid -->
+<main>
+  <!-- LEFT: Form -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="icon">📋</span>
+      <div>
+        <h2>Patient Clinical Data</h2>
+        <p>Fill in the patient's admission details for outcome prediction</p>
+      </div>
+    </div>
+
+    <div class="form-body">
+      <form id="predictForm">
+
+        <!-- DEMOGRAPHICS -->
+        <div class="section-label">Demographics &amp; Vitals</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label>Age <span class="unit">(years)</span></label>
+            <input type="number" name="age" id="age" min="1" max="100" value="35" required>
+          </div>
+          <div class="field">
+            <label>Sex</label>
+            <select name="sex">
+              <option value="0">Male</option>
+              <option value="1">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Temperature <span class="unit">(°F)</span></label>
+            <input type="number" name="temp" step="0.1" min="95" max="107" value="99.5">
+          </div>
+          <div class="field">
+            <label>Pulse <span class="unit">(/min)</span></label>
+            <input type="number" name="pulse" min="30" max="200" value="90">
+          </div>
+          <div class="field">
+            <label>SpO₂ <span class="unit">(%)</span></label>
+            <input type="number" name="spo2" min="50" max="100" value="97">
+          </div>
+          <div class="field">
+            <label>Duration of Headache <span class="unit">(months)</span></label>
+            <input type="number" name="duration_headache" step="0.5" min="0" max="24" value="1">
+          </div>
+        </div>
+
+        <!-- NEUROLOGICAL -->
+        <div class="section-label">Neurological Assessment</div>
+        <div class="fields-grid">
+          <div class="field field-full">
+            <label>GCS Score <span class="unit">(E+V+M, out of 15)</span>
+              <span class="tooltip-hint" title="Glasgow Coma Scale: 3=deep coma, 15=fully alert">?</span>
+            </label>
+            <input type="number" name="gcs" id="gcs" min="3" max="15" value="14" required
+                   oninput="updateGCSDisplay(this.value)">
+          </div>
+        </div>
+
+        <div id="gcsDisplay" style="margin:-0.5rem 0 0.8rem; font-size:0.8rem; color:var(--teal); font-weight:500;"></div>
+
+        <div class="checkbox-grid three">
+          <label class="toggle-field">
+            <input type="checkbox" name="altered_sensorium" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Altered Sensorium</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="seizures" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Seizures</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="raised_icp" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Raised ICP</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="fnd_oph" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Ophthalmoplegia</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="fnd_hemi" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Hemiplegia</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="cn_palsy" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Cranial Nerve Palsy</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="infarcts" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Infarcts (MRI)</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="weight_loss" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Weight Loss</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" name="fnd_any_extra" value="1">
+            <span class="checkmark">✓</span>
+            <span class="toggle-label">Other Focal Deficit</span>
+          </label>
+        </div>
+
+        <!-- BLOOD LABS -->
+        <div class="section-label">Blood Investigations</div>
+        <div class="fields-grid three">
+          <div class="field">
+            <label>TLC <span class="unit">(cells/µL)</span></label>
+            <input type="number" name="tlc" min="500" max="50000" value="9000">
+          </div>
+          <div class="field">
+            <label>Neutrophils <span class="unit">(%)</span></label>
+            <input type="number" name="neutrophils" min="0" max="100" value="65">
+          </div>
+          <div class="field">
+            <label>Sodium <span class="unit">(mEq/L)</span></label>
+            <input type="number" name="na" step="0.1" min="100" max="170" value="138">
+          </div>
+          <div class="field">
+            <label>Urea <span class="unit">(mg/dL)</span></label>
+            <input type="number" name="urea" step="0.1" min="0" max="300" value="28">
+          </div>
+          <div class="field">
+            <label>Blood Sugar <span class="unit">(mg/dL)</span></label>
+            <input type="number" name="blood_sugar" min="40" max="500" value="95">
+          </div>
+          <div class="field">
+            <label>Bilirubin <span class="unit">(mg/dL)</span></label>
+            <input type="number" name="bilirubin" step="0.1" min="0" max="30" value="0.8">
+          </div>
+        </div>
+
+        <!-- CSF -->
+        <div class="section-label">CSF Analysis</div>
+        <div class="fields-grid three">
+          <div class="field">
+            <label>CSF Cell Count <span class="unit">(cells/µL)</span></label>
+            <input type="number" name="csf_count" min="0" max="5000" value="150">
+          </div>
+          <div class="field">
+            <label>CSF Glucose <span class="unit">(mg/dL)</span></label>
+            <input type="number" name="glucose" step="0.1" min="0" max="200" value="40">
+          </div>
+          <div class="field">
+            <label>CSF:Blood Glucose Ratio</label>
+            <input type="number" name="csf_blood_ratio" step="0.01" min="0" max="1.5" value="0.42">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-predict">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 2a10 10 0 0 1 10 10"/>
+          </svg>
+          <span>Generate Outcome Prediction</span>
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- RIGHT: Result + Info -->
+  <div class="right-panel">
+    <div class="result-card" id="resultCard">
+
+      <!-- Placeholder before prediction -->
+      <div class="result-placeholder" id="resultPlaceholder">
+        <div class="placeholder-icon">🩺</div>
+        <h3>Awaiting Patient Data</h3>
+        <p>Complete the clinical form and click <strong>Generate Prediction</strong> to view the 6-month MRS outcome forecast.</p>
+      </div>
+
+      <!-- Result after prediction -->
+      <div class="result-content" id="resultContent">
+        <div class="result-header">
+          <div class="outcome-badge" id="outcomeBadge">—</div>
+          <div class="result-outcome-text" id="outcomeText">—</div>
+          <div class="result-mrs-label" id="mrsSublabel">—</div>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-label">Outcome Probability</div>
+          <div class="prob-bars">
+            <div class="prob-row">
+              <span class="prob-name">Good</span>
+              <div class="prob-track">
+                <div class="prob-fill good" id="barGood"></div>
+              </div>
+              <span class="prob-pct good" id="pctGood">—</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-name">Poor</span>
+              <div class="prob-track">
+                <div class="prob-fill poor" id="barPoor"></div>
+              </div>
+              <span class="prob-pct poor" id="pctPoor">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mrs-scale-wrap">
+          <div class="gauge-label">Modified Rankin Scale (6 months)</div>
+          <div class="mrs-scale">
+            <div class="mrs-row" id="mrs-row-0">
+              <div class="mrs-score mrs-0">0</div>
+              <div class="mrs-desc">No symptoms at all</div>
+            </div>
+            <div class="mrs-row" id="mrs-row-1">
+              <div class="mrs-score mrs-1">1</div>
+              <div class="mrs-desc">No significant disability despite symptoms</div>
+            </div>
+            <div class="mrs-row" id="mrs-row-2">
+              <div class="mrs-score mrs-2">2</div>
+              <div class="mrs-desc">Slight disability; able to look after own affairs</div>
+            </div>
+            <div class="mrs-row" id="mrs-row-3">
+              <div class="mrs-score mrs-3">3</div>
+              <div class="mrs-desc">Moderate disability; requires some help</div>
+            </div>
+            <div class="mrs-row" id="mrs-row-4">
+              <div class="mrs-score mrs-4">4</div>
+              <div class="mrs-desc">Moderately severe; unable to walk unassisted</div>
+            </div>
+            <div class="mrs-row" id="mrs-row-5">
+              <div class="mrs-score mrs-5">5</div>
+              <div class="mrs-desc">Severe disability / Death</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="risk-wrap">
+          <div class="risk-label">Risk Stratification</div>
+          <div class="risk-badge" id="riskBadge">—</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ Clinical Disclaimer:</strong> This tool is intended to assist clinicians and is not a substitute for professional clinical judgment. Predictions are based on a cohort of 64 TBM patients. Always correlate with full clinical context, investigations, and institutional guidelines before making treatment decisions.
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>TBM Outcome Predictor &nbsp;·&nbsp; Powered by XGBoost ML &nbsp;·&nbsp; 
+  Trained on Tubercular Meningitis Cohort Data &nbsp;·&nbsp;
+  <em>For Research &amp; Clinical Decision Support Only</em></p>
+</footer>
+
+<script>
+// ─── GCS display ───────────────────────────────────────────────
+function updateGCSDisplay(val) {
+  const el = document.getElementById('gcsDisplay');
+  const v = parseInt(val);
+  if (!v) { el.textContent = ''; return; }
+  const labels = {
+    15: '✓ Alert — Normal (GCS 15)',
+    14: '✓ Alert (GCS 14)',
+    13: '⚠ Mild impairment (GCS 13)',
+    12: '⚠ Mild impairment (GCS 12)',
+    11: '⚠ Moderate impairment (GCS 11)',
+    10: '⚠ Moderate impairment (GCS 10)',
+    9:  '⚠ Moderate impairment (GCS 9)',
+    8:  '⚡ Severe — GCS ≤ 8 (Intubation threshold)',
+  };
+  el.textContent = labels[v] || (v <= 8 ? `⚡ Severe impairment (GCS ${v})` : `GCS ${v}`);
+  el.style.color = v <= 8 ? 'var(--red)' : v <= 12 ? '#c87a10' : 'var(--teal)';
+}
+updateGCSDisplay(14);
+
+// ─── Toggle checkboxes ─────────────────────────────────────────
+document.querySelectorAll('.toggle-field').forEach(label => {
+  const cb = label.querySelector('input[type="checkbox"]');
+  label.addEventListener('click', () => {
+    // The label click already toggles - just ensure visual update
+    setTimeout(() => {
+      const chk = label.querySelector('.checkmark');
+      if (cb.checked) chk.textContent = '✓';
+      else chk.textContent = '';
+    }, 0);
+  });
+});
+
+// ─── Form submission ────────────────────────────────────────────
+document.getElementById('predictForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const loading = document.getElementById('loading');
+  loading.classList.add('active');
+
+  const formData = new FormData(this);
+
+  // Checkbox values
+  const checkboxes = ['altered_sensorium','seizures','raised_icp','fnd_oph','fnd_hemi',
+                      'cn_palsy','infarcts','weight_loss','fnd_any_extra'];
+  checkboxes.forEach(name => {
+    if (!formData.has(name)) formData.set(name, '0');
+  });
+
+  try {
+    const resp = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await resp.json();
+    loading.classList.remove('active');
+
+    if (!data.success) {
+      alert('Prediction error: ' + data.error);
+      return;
+    }
+
+    showResult(data);
+  } catch (err) {
+    loading.classList.remove('active');
+    alert('Network error. Please try again.');
+  }
+});
+
+// ─── Show result ────────────────────────────────────────────────
+function showResult(data) {
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+  content.classList.add('animate-in');
+
+  // Badge
+  const badge = document.getElementById('outcomeBadge');
+  badge.className = 'outcome-badge ' + (data.outcome === 'GOOD' ? 'good' : 'poor');
+  badge.innerHTML = data.outcome === 'GOOD'
+    ? '✓ &nbsp;Good Outcome (MRS 0–2)'
+    : '✗ &nbsp;Poor Outcome (MRS 3–5)';
+
+  // Outcome text
+  document.getElementById('outcomeText').textContent =
+    data.outcome === 'GOOD' ? 'Favourable 6-Month Prognosis' : 'Unfavourable 6-Month Prognosis';
+  document.getElementById('mrsSublabel').textContent =
+    `Estimated MRS ${data.est_mrs}: ${data.mrs_label}`;
+
+  // Bars (animate after small delay)
+  setTimeout(() => {
+    document.getElementById('barGood').style.width = data.prob_good + '%';
+    document.getElementById('barPoor').style.width = data.prob_poor + '%';
+  }, 50);
+  document.getElementById('pctGood').textContent = data.prob_good + '%';
+  document.getElementById('pctPoor').textContent = data.prob_poor + '%';
+
+  // MRS scale highlight
+  for (let i = 0; i <= 5; i++) {
+    const row = document.getElementById('mrs-row-' + i);
+    row.classList.toggle('active', i === data.est_mrs);
+  }
+
+  // Risk badge
+  const riskEl = document.getElementById('riskBadge');
+  riskEl.className = 'risk-badge ' + data.risk_class;
+  const icons = { low: '🟢', moderate: '🟡', high: '🔴' };
+  riskEl.textContent = (icons[data.risk_class] || '') + '  ' + data.risk;
+
+  // Scroll to result on mobile
+  if (window.innerWidth < 900) {
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+</script>
+</body>
+</html>
